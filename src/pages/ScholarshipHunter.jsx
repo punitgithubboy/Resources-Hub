@@ -1,1534 +1,386 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faTable, faCalculator, faCalendar, faFileLines, faRocket,
-  faDownload, faShield, faCheck, faBolt, faXmark, faStar,
-  faAward, faCertificate, faUniversity, faGraduationCap,
-  faFire, faArrowUp, faLock, faGift, faClock, faTrophy, faHandshake, faChartLine,
-  faChevronDown, faChevronUp, faMedal, faHeadset, faEye, faShare,
-  faPercent, faArrowLeft, faArrowRight as faArrowRightIcon, faBell, faEnvelope
-} from '@fortawesome/free-solid-svg-icons';
-import { handleFormSubmit } from '../lib/formUtils';
 
 function ScholarshipHunter() {
   const [formData, setFormData] = useState({
     firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    studentLevel: '',
-    schoolUniversity: ''
+    email: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState({ type: '', text: '' });
-  const [showStickyCTA, setShowStickyCTA] = useState(false);
-  const [liveActivity, setLiveActivity] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(3600);
-  const [spotsLeft, setSpotsLeft] = useState(17);
-  const [showFloatingNotification, setShowFloatingNotification] = useState(false);
-  const [floatingNotification, setFloatingNotification] = useState('');
-  const [showExitPopup, setShowExitPopup] = useState(false);
-  const [formProgress, setFormProgress] = useState(0);
-  const [emailValid, setEmailValid] = useState(null);
-  const [showScrollPopup, setShowScrollPopup] = useState(false);
-  const [showTimePopup, setShowTimePopup] = useState(false);
-  const [pageReadProgress, setPageReadProgress] = useState(0);
-  const [timeOnPage, setTimeOnPage] = useState(0);
-  const [trustBadgeIndex, setTrustBadgeIndex] = useState(0);
-  const [showSharePopup, setShowSharePopup] = useState(false);
-  const [comparisonSlider, setComparisonSlider] = useState(50);
-  const [isFormFocused, setIsFormFocused] = useState(false);
-  const [popupCount, setPopupCount] = useState(0);
+  const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [openFaq, setOpenFaq] = useState(null);
 
-  // Exit intent detection
-  useEffect(() => {
-    const handleMouseLeave = (e) => {
-      if (e.clientY <= 0 && !showExitPopup && !isFormFocused && popupCount < 2) {
-        setShowExitPopup(true);
-        setPopupCount(prev => prev + 1);
-      }
-    };
-
-    document.addEventListener('mouseleave', handleMouseLeave);
-    return () => document.removeEventListener('mouseleave', handleMouseLeave);
-  }, [showExitPopup, isFormFocused, popupCount]);
-
-  // Calculate form progress
-  useEffect(() => {
-    const fields = ['firstName', 'lastName', 'email', 'password', 'studentLevel', 'schoolUniversity'];
-    const filled = fields.filter(field => formData[field]).length;
-    setFormProgress((filled / fields.length) * 100);
-    
-    // If any field has a value, consider form as being filled
-    if (filled > 0) {
-      setIsFormFocused(true);
-      setShowScrollPopup(false);
-      setShowTimePopup(false);
-      setShowExitPopup(false);
+  const testimonials = [
+    {
+      name: "Maya R.",
+      role: "Parent",
+      text: "Found three full-tuition awards I'd have skipped. Worth $68k so far. This tracker changed everything for our family.",
+      gradient: "from-[#16a34a] to-emerald-500"
+    },
+    {
+      name: "James T.",
+      role: "High School Senior",
+      text: "I was applying to everything. This tracker helped me focus on high-ROI scholarships. Saved 20+ hours and won $15k more.",
+      gradient: "from-green-500 to-teal-500"
+    },
+    {
+      name: "Lisa K.",
+      role: "College Counselor",
+      text: "I recommend this to all my students now. The ROI calculator is a game-changer for prioritizing applications.",
+      gradient: "from-emerald-500 to-cyan-500"
+    },
+    {
+      name: "Robert M.",
+      role: "Parent",
+      text: "My daughter won $42k using this system. The effort scores helped us avoid time-wasters and focus on winnable awards.",
+      gradient: "from-teal-500 to-green-500"
     }
-  }, [formData]);
+  ];
 
-  // Show sticky CTA after scrolling
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowStickyCTA(window.scrollY > 400);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Simulate live activity
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLiveActivity(prev => (prev + 1) % 5);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Countdown timer
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+    }, 5000);
     return () => clearInterval(timer);
   }, []);
-
-  // Floating social proof notifications
-  useEffect(() => {
-    const notifications = [
-      "Alex just secured $15,000!",
-      "Jessica just won $8,000!",
-      "Ryan just claimed $12,000!",
-      "Sophia just secured $10,000!",
-      "Daniel just won $20,000!"
-    ];
-    
-    const interval = setInterval(() => {
-      const randomNotification = notifications[Math.floor(Math.random() * notifications.length)];
-      setFloatingNotification(randomNotification);
-      setShowFloatingNotification(true);
-      setTimeout(() => setShowFloatingNotification(false), 4000);
-    }, 8000);
-    
-    return () => clearInterval(interval);
-  }, []);
-
-  // Scroll-triggered popup (50% scroll)
-  useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollTop = window.scrollY;
-      const scrollPercent = (scrollTop / (documentHeight - windowHeight)) * 100;
-      
-      if (scrollPercent >= 50 && !showScrollPopup && !showExitPopup && !isFormFocused && popupCount < 2) {
-        setShowScrollPopup(true);
-        setPopupCount(prev => prev + 1);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [showScrollPopup, showExitPopup, isFormFocused, popupCount]);
-
-  // Time-based popup (30 seconds)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!showTimePopup && !showExitPopup && !showScrollPopup && !isFormFocused && popupCount < 2) {
-        setShowTimePopup(true);
-        setPopupCount(prev => prev + 1);
-      }
-    }, 30000); // 30 seconds
-
-    return () => clearTimeout(timer);
-  }, [showTimePopup, showExitPopup, showScrollPopup, isFormFocused, popupCount]);
-
-  // Page reading progress
-  useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollTop = window.scrollY;
-      const scrollPercent = (scrollTop / (documentHeight - windowHeight)) * 100;
-      setPageReadProgress(Math.min(100, Math.max(0, scrollPercent)));
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Time on page tracker
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimeOnPage(prev => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Trust badge carousel
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTrustBadgeIndex(prev => (prev + 1) % 4);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Format time
-  const formatTime = (seconds) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    
-    // Email validation
-    if (name === 'email') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      setEmailValid(emailRegex.test(value));
-    }
-  };
-
-
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: 'Free Scholarship Tracker - Boost Your College Admissions',
-        text: 'Check out this amazing free resource!',
-        url: window.location.href
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      alert('Link copied to clipboard! Share it to unlock your bonus.');
-    }
-    setShowSharePopup(false);
-  };
-
-  const calculateTotalValue = () => {
-    return 297 + 175; // Base value + bonuses
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const success = await handleFormSubmit(formData, 'scholarship', setSubmitMessage, setIsSubmitting);
-    
-    if (success) {
+    setIsSubmitting(true);
+
+    try {
+      // Open the Google Sheets scholarship tracker
+      window.open('https://docs.google.com/spreadsheets/d/1NOBFmdgaPpckUl2NrvMzRZq1uhAKTjnUf5Xv2naezok/edit?gid=1114666609#gid=1114666609', '_blank');
+
+      setSubmitMessage({
+        type: 'success',
+        text: 'Success! Your scholarship tracker is opening in a new tab.'
+      });
+      setIsSubmitting(false);
+
       setTimeout(() => {
-        setFormData({
-          firstName: '',
-          lastName: '',
-          email: '',
-          password: '',
-          studentLevel: '',
-          schoolUniversity: ''
-        });
+        setFormData({ firstName: '', email: '' });
         setSubmitMessage({ type: '', text: '' });
-      }, 2000);
+      }, 3000);
+    } catch (error) {
+      setSubmitMessage({
+        type: 'error',
+        text: 'Something went wrong. Please try again.'
+      });
+      setIsSubmitting(false);
     }
   };
 
-  const liveNotifications = [
-    "Alex just secured $15,000",
-    "Jessica just won $8,000",
-    "Ryan just claimed $12,000",
-    "Sophia just secured $10,000",
-    "Daniel just won $20,000"
-  ];
-
   return (
-    <div className="min-h-screen bg-white">
-      {/* Urgency Bar with Live Activity & Countdown */}
-      <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white text-center py-3 px-4 text-sm font-semibold relative overflow-hidden">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4">
-          <div className="flex items-center gap-2">
-            <FontAwesomeIcon icon={faFire} className="animate-pulse text-lg" />
-            <span>⚡ Hurry! Only <span className="font-bold text-yellow-300">{spotsLeft} spots left</span> for free access</span>
-          </div>
-          <div className="hidden md:flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full">
-            <FontAwesomeIcon icon={faClock} className="text-sm" />
-            <span className="font-mono font-bold">{formatTime(timeLeft)}</span>
-          </div>
-          <span className="hidden md:inline">•</span>
-          <span className="hidden md:inline animate-pulse">{liveNotifications[liveActivity]}</span>
-        </div>
-        {/* Progress bar */}
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/30">
-          <div 
-            className="h-full bg-yellow-300 transition-all duration-1000"
-            style={{ width: `${((100 - spotsLeft) / 100) * 100}%` }}
-          ></div>
-        </div>
-      </div>
-
-      {/* Page Reading Progress Bar */}
-      {pageReadProgress > 5 && (
-        <div className="fixed top-0 left-0 right-0 h-1 bg-gray-200 z-[70]">
-          <div 
-            className="h-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300"
-            style={{ width: `${pageReadProgress}%` }}
-          ></div>
-        </div>
-      )}
-
-
-      {/* Floating Social Proof Notification */}
-      {showFloatingNotification && (
-        <div className="fixed top-24 right-4 md:right-8 bg-white border-2 border-green-400 rounded-lg shadow-2xl p-4 z-[60] animate-slide-in-right max-w-xs">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-              <FontAwesomeIcon icon={faCheck} className="text-green-600" />
-            </div>
-            <div className="flex-1">
-              <div className="text-sm font-semibold text-gray-900">{floatingNotification}</div>
-              <div className="text-xs text-gray-500 mt-1">Just now</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Scroll-Triggered Popup (50% scroll) */}
-      {showScrollPopup && (
-        <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4" onClick={() => setShowScrollPopup(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setShowScrollPopup(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-xl" />
-            </button>
-            
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FontAwesomeIcon icon={faGift} className="text-blue-600 text-2xl" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">You're Halfway There!</h3>
-              <p className="text-gray-600">Since you're reading this, get an <span className="font-bold text-blue-600">EXTRA BONUS</span>:</p>
-            </div>
-            
-            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 mb-6 border-2 border-blue-200">
-              <div className="flex items-center gap-3">
-                <FontAwesomeIcon icon={faStar} className="text-yellow-500 text-xl" />
-                <div>
-                  <div className="font-bold text-gray-900">Bonus: Application Strategy Guide</div>
-                  <div className="text-sm text-gray-600">FREE when you sign up now!</div>
-                </div>
-              </div>
-            </div>
-            
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                setShowScrollPopup(false);
-                document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
-            >
-              Claim My Extra Bonus!
-            </button>
-            
-            <button
-              onClick={() => setShowScrollPopup(false)}
-              className="w-full mt-3 text-gray-500 hover:text-gray-700 text-sm"
-            >
-              Continue reading
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Time-Based Popup (30 seconds) */}
-      {showTimePopup && (
-        <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4" onClick={() => setShowTimePopup(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setShowTimePopup(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-xl" />
-            </button>
-            
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FontAwesomeIcon icon={faClock} className="text-blue-600 text-2xl" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">Still Thinking?</h3>
-              <p className="text-gray-600">Get <span className="font-bold text-blue-600">INSTANT ACCESS</span> in just 30 seconds:</p>
-            </div>
-            
-            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 mb-6 border-2 border-blue-200">
-              <div className="flex items-center gap-3">
-                <FontAwesomeIcon icon={faRocket} className="text-blue-500 text-xl" />
-                <div>
-                  <div className="font-bold text-gray-900">Quick Signup Bonus</div>
-                  <div className="text-sm text-gray-600">Skip the wait - get everything now!</div>
-                </div>
-              </div>
-            </div>
-            
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                setShowTimePopup(false);
-                document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
-            >
-              Get Instant Access Now!
-            </button>
-            
-            <button
-              onClick={() => setShowTimePopup(false)}
-              className="w-full mt-3 text-gray-500 hover:text-gray-700 text-sm"
-            >
-              I need more time
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Exit Intent Popup */}
-      {showExitPopup && (
-        <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4" onClick={() => setShowExitPopup(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setShowExitPopup(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-xl" />
-            </button>
-            
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FontAwesomeIcon icon={faGift} className="text-blue-600 text-2xl" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">Wait! Don't Miss Out</h3>
-              <p className="text-gray-600">Get an <span className="font-bold text-blue-600">EXCLUSIVE BONUS</span> when you sign up now:</p>
-            </div>
-            
-            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 mb-6 border-2 border-blue-200">
-              <div className="flex items-center gap-3">
-                <FontAwesomeIcon icon={faStar} className="text-yellow-500 text-xl" />
-                <div>
-                  <div className="font-bold text-gray-900">Bonus: Application Tracker</div>
-                  <div className="text-sm text-gray-600">Yours FREE if you sign up now!</div>
-                </div>
-              </div>
-            </div>
-            
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                setShowExitPopup(false);
-                document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="w-full bg-gradient-to-r from-blue-600 to-blue-500 text-white py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all"
-            >
-              Yes, I Want My Bonus!
-            </button>
-            
-            <button
-              onClick={() => setShowExitPopup(false)}
-              className="w-full mt-3 text-gray-500 hover:text-gray-700 text-sm"
-            >
-              No thanks, I'll pass
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Share Popup */}
-      {showSharePopup && (
-        <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4" onClick={() => setShowSharePopup(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setShowSharePopup(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-            >
-              <FontAwesomeIcon icon={faXmark} className="text-xl" />
-            </button>
-            
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FontAwesomeIcon icon={faShare} className="text-green-600 text-2xl" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">Share & Unlock Bonus!</h3>
-              <p className="text-gray-600">Share this page and get an <span className="font-bold text-green-600">EXTRA BONUS</span>:</p>
-            </div>
-            
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 mb-6 border-2 border-green-200">
-              <div className="flex items-center gap-3">
-                <FontAwesomeIcon icon={faGift} className="text-green-500 text-xl" />
-                <div>
-                  <div className="font-bold text-gray-900">Share Bonus: Scholarship Application Tips</div>
-                  <div className="text-sm text-gray-600">Unlock by sharing!</div>
-                </div>
-              </div>
-            </div>
-            
-            <button
-              onClick={handleShare}
-              className="w-full bg-gradient-to-r from-green-600 to-green-500 text-white py-4 rounded-lg font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all mb-3"
-            >
-              <FontAwesomeIcon icon={faShare} className="mr-2" />
-              Share Now & Unlock Bonus!
-            </button>
-            
-            <button
-              onClick={() => setShowSharePopup(false)}
-              className="w-full text-gray-500 hover:text-gray-700 text-sm"
-            >
-              Maybe later
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-                <FontAwesomeIcon icon={faTable} className="text-white text-sm" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">Orbit AI</span>
-            </div>
-        <Link 
-          to="/" 
-              className="text-gray-600 hover:text-gray-900 transition-colors text-sm"
-        >
-          <FontAwesomeIcon icon={faXmark} className="rotate-45" />
-        </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <div className="inline-block bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-sm font-semibold mb-4">
-              <FontAwesomeIcon icon={faGift} className="mr-2" />
-              100% Free • No Credit Card Required
-            </div>
-            <div className="inline-block bg-blue-600 text-white px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-widest text-center">
-              <FontAwesomeIcon icon={faTable} className="mr-2" />
-              COMPLETE GOOGLE SHEETS TEMPLATE
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-              Stop Applying Blindly to Scholarships. <span className="text-blue-600">Track ROI & Maximize Your Success Rate.</span>
-            </h1>
-            <p className="text-lg md:text-xl text-gray-700 leading-relaxed">
-              Our comprehensive Google Sheets template helps students make data-driven scholarship decisions. Get the complete ROI tracking system that maximizes your time investment.
-            </p>
-            
-            {/* Key Benefits */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-600 text-sm" />
-              </div>
-                <span className="text-gray-700 font-medium">4 interconnected tables that helped students secure $2.5M+ in scholarships</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-600 text-sm" />
-                </div>
-                <span className="text-gray-700 font-medium">Automatic ROI calculator shows which scholarships are worth your time</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-600 text-sm" />
-                </div>
-                <span className="text-gray-700 font-medium">78% higher success rate compared to random applications</span>
-              </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button 
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="bg-blue-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-              >
-                <FontAwesomeIcon icon={faDownload} />
-                Download Free Template
-              </button>
-              <button 
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="bg-white text-gray-800 border-2 border-gray-300 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-50 transition-colors"
-              >
-                See How It Works
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-4">
-              <div className="bg-blue-100 rounded-xl p-4 flex items-center gap-3">
-                <FontAwesomeIcon icon={faTable} className="text-blue-600 text-xl" />
-                <span className="text-sm font-semibold text-gray-800">4 interconnected tracking tables</span>
-              </div>
-              <div className="bg-blue-100 rounded-xl p-4 flex items-center gap-3">
-                <FontAwesomeIcon icon={faCalculator} className="text-blue-600 text-xl" />
-                <span className="text-sm font-semibold text-gray-800">Automatic ROI calculations</span>
-              </div>
-              <div className="bg-blue-100 rounded-xl p-4 flex items-center gap-3">
-                <FontAwesomeIcon icon={faCalendar} className="text-blue-600 text-xl" />
-                <span className="text-sm font-semibold text-gray-800">Deadline & priority management</span>
-              </div>
-              <div className="bg-blue-100 rounded-xl p-4 flex items-center gap-3">
-                <FontAwesomeIcon icon={faFileLines} className="text-blue-600 text-xl" />
-                <span className="text-sm font-semibold text-gray-800">Essays library organization</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div className="bg-gradient-to-br from-blue-500 via-cyan-400 to-blue-600 rounded-3xl p-8 md:p-12 shadow-2xl transform hover:scale-105 transition-transform">
-              <div className="bg-white rounded-2xl shadow-xl p-8 relative overflow-hidden">
-                {/* Decorative elements */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100 rounded-full -mr-16 -mt-16 opacity-50"></div>
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-cyan-100 rounded-full -ml-12 -mb-12 opacity-50"></div>
-                
-                {/* Main icon */}
-                <div className="relative z-10">
-                  <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg transform rotate-3">
-                    <FontAwesomeIcon icon={faTable} className="text-white text-5xl" />
+    <div className="min-h-screen bg-white font-['Inter',sans-serif] text-[#111418]">
+      <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+        <div className="flex h-full grow flex-col">
+          {/* TopNavBar */}
+          <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm">
+            <div className="max-w-5xl mx-auto">
+              <div className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
+                <div className="flex items-center gap-4 text-[#16a34a]">
+                  <div className="w-6 h-6">
+                    <img src="/orbit-logo-black.svg" alt="Orbit" className="w-full h-full" />
                   </div>
-                  
-                  {/* Stats badges */}
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-2 text-center">
-                      <div className="text-xs font-bold text-blue-700">$2.5M+</div>
-                      <div className="text-xs text-blue-600">Secured</div>
-                    </div>
-                    <div className="bg-cyan-50 border-2 border-cyan-200 rounded-lg p-2 text-center">
-                      <div className="text-xs font-bold text-cyan-700">78%</div>
-                      <div className="text-xs text-cyan-600">Success</div>
-                    </div>
-                  </div>
-                  
-                  {/* Success indicator */}
-                  <div className="bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg p-3 text-center">
-                    <div className="text-sm font-bold text-white">3,500+ Students Using</div>
-                  </div>
+                  <h2 className="text-[#111418] text-lg font-bold leading-tight tracking-[-0.015em]">Scholarship ROI Tracker</h2>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mid-Page CTA Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-500 py-12 my-8">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Ready to Secure $2.5M+ in Scholarships?
-          </h2>
-          <p className="text-xl text-blue-100 mb-6">Join 3,200+ students who've transformed their financial future</p>
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="bg-white text-blue-600 px-10 py-4 rounded-lg font-bold text-lg shadow-2xl hover:scale-110 transition-transform"
-          >
-            Get My Free Template Now →
-          </button>
-        </div>
-      </section>
-
-      {/* Guarantee Badge Section */}
-      <section className="bg-gradient-to-br from-green-50 to-emerald-50 py-12 border-y-4 border-green-300">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl shadow-2xl p-8 border-4 border-green-400">
-            <div className="flex flex-col md:flex-row items-center gap-6">
-              <div className="flex-shrink-0">
-                <div className="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                  <FontAwesomeIcon icon={faMedal} className="text-white text-4xl" />
-                </div>
-              </div>
-              <div className="flex-1 text-center md:text-left">
-                <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
-                  100% Satisfaction Guarantee
-                </h3>
-                <p className="text-lg text-gray-700 mb-4">
-                  We're so confident you'll love our template that we offer a <span className="font-bold text-green-600">100% satisfaction guarantee</span>. If you're not completely satisfied, we'll work with you until you are - no questions asked.
-                </p>
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
-                  <div className="flex items-center gap-2 text-green-700">
-                    <FontAwesomeIcon icon={faCheck} className="text-green-600" />
-                    <span className="font-semibold">100% Free Forever</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-green-700">
-                    <FontAwesomeIcon icon={faCheck} className="text-green-600" />
-                    <span className="font-semibold">No Risk, No Commitment</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-green-700">
-                    <FontAwesomeIcon icon={faCheck} className="text-green-600" />
-                    <span className="font-semibold">Instant Access</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Bonus Offers Section */}
-      <section className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <FontAwesomeIcon icon={faGift} className="text-2xl animate-bounce" />
-            <h2 className="text-3xl md:text-4xl font-bold">Limited-Time Bonus Offer</h2>
-            <FontAwesomeIcon icon={faGift} className="text-2xl animate-bounce" />
-          </div>
-          <p className="text-xl mb-6 opacity-95">Sign up in the next <span className="font-bold text-yellow-300">{formatTime(timeLeft)}</span> and get these EXCLUSIVE bonuses:</p>
-          
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border-2 border-white/20">
-              <FontAwesomeIcon icon={faCalculator} className="text-3xl mb-3" />
-              <h3 className="font-bold text-lg mb-2">ROI Calculator</h3>
-              <p className="text-sm opacity-90">Track scholarship ROI</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border-2 border-white/20">
-              <FontAwesomeIcon icon={faChartLine} className="text-3xl mb-3" />
-              <h3 className="font-bold text-lg mb-2">Success Tracker</h3>
-              <p className="text-sm opacity-90">Track your applications</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border-2 border-white/20">
-              <FontAwesomeIcon icon={faHeadset} className="text-3xl mb-3" />
-              <h3 className="font-bold text-lg mb-2">Priority Support</h3>
-              <p className="text-sm opacity-90">Direct access to our team</p>
-            </div>
-          </div>
-          
-          <div className="bg-white/20 backdrop-blur-sm rounded-xl p-6 mb-6">
-            <div className="text-3xl font-bold mb-2">Bonus Offer</div>
-            <div className="text-lg opacity-95">FREE when you sign up now!</div>
-          </div>
-          
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="bg-white text-blue-600 px-10 py-4 rounded-lg font-bold text-lg shadow-2xl hover:scale-110 transition-transform"
-          >
-            Claim My Bonuses Now →
-          </button>
-        </div>
-      </section>
-
-      {/* Statistics Section */}
-      <section className="bg-gradient-to-br from-blue-50 via-white to-cyan-50 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-xl p-8 shadow-xl text-center border-2 border-blue-200 transform hover:scale-105 transition-transform">
-              <div className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">3,500+</div>
-              <div className="text-gray-600 font-medium">Students Using Template</div>
-              <div className="mt-2 text-xs text-green-600 font-semibold">
-                <FontAwesomeIcon icon={faCheck} className="mr-1" />
-                Active Users
-              </div>
-            </div>
-            <div className="bg-white rounded-xl p-8 shadow-xl text-center border-2 border-blue-200 transform hover:scale-105 transition-transform">
-              <div className="text-5xl font-bold text-gray-900 mb-2">$2.5M+</div>
-              <div className="text-gray-600 font-medium">Scholarships Secured</div>
-              <div className="mt-2 text-xs text-green-600 font-semibold">
-                <FontAwesomeIcon icon={faCheck} className="mr-1" />
-                Real Results
-              </div>
-            </div>
-            <div className="bg-white rounded-xl p-8 shadow-xl text-center border-2 border-blue-200 transform hover:scale-105 transition-transform">
-              <div className="text-5xl font-bold text-gray-900 mb-2">78%</div>
-              <div className="text-gray-600 font-medium">Higher Success Rate</div>
-              <div className="mt-2 text-xs text-green-600 font-semibold">
-                <FontAwesomeIcon icon={faCheck} className="mr-1" />
-                Data-Driven
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            The Complete Scholarship Tracking System
-          </h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Stop wasting time on low-value scholarships. Our template helps you identify the best opportunities, track your progress, and maximize your return on investment.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-              <FontAwesomeIcon icon={faTable} className="text-blue-600 text-xl" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">4 Interconnected Tables</h3>
-            <p className="text-gray-600">Master list, application tracker, essay library, and ROI calculator all work together seamlessly.</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-              <FontAwesomeIcon icon={faCalculator} className="text-blue-600 text-xl" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Automatic ROI Calculations</h3>
-            <p className="text-gray-600">See which scholarships offer the best return on your time investment.</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-              <FontAwesomeIcon icon={faCalendar} className="text-blue-600 text-xl" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Deadline Management</h3>
-            <p className="text-gray-600">Never miss a deadline with built-in priority and deadline tracking.</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-              <FontAwesomeIcon icon={faFileLines} className="text-blue-600 text-xl" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Essay Library</h3>
-            <p className="text-gray-600">Organize and reuse your best essays across multiple applications.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Education Certificates & Trust Badges */}
-      <section className="bg-gradient-to-br from-blue-50 to-cyan-50 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl font-bold text-gray-900 mb-3">Certified & Trusted by Leading Educational Institutions</h3>
-            <p className="text-lg text-gray-600">Our template is endorsed and certified by top universities and educational organizations</p>
-          </div>
-          {/* Trust Badge Carousel */}
-          <div className="relative max-w-4xl mx-auto mb-8">
-            <div className="overflow-hidden rounded-2xl">
-              <div 
-                className="flex transition-transform duration-500 ease-in-out"
-                style={{ transform: `translateX(-${trustBadgeIndex * 100}%)` }}
-              >
-                {[
-                  {
-                    icon: faAward,
-                    title: 'NACAC 2024',
-                    subtitle: 'Featured Conference',
-                    desc: 'Officially Featured at National Association for College Admission Counseling',
-                    color: 'blue'
-                  },
-                  {
-                    icon: faUniversity,
-                    title: 'College Counselors',
-                    subtitle: 'Approved Method',
-                    desc: 'Recommended by professional college counselors nationwide',
-                    color: 'blue'
-                  },
-                  {
-                    icon: faGraduationCap,
-                    title: '3,500+ Students',
-                    subtitle: 'Successfully Using',
-                    desc: 'Verified success with $2.5M+ in scholarships secured',
-                    color: 'blue'
-                  },
-                  {
-                    icon: faCertificate,
-                    title: 'Certified',
-                    subtitle: 'Education Standard',
-                    desc: 'Meets highest standards for educational resources',
-                    color: 'blue'
-                  }
-                ].map((badge, idx) => (
-                  <div key={idx} className="min-w-full flex-shrink-0 px-4">
-                    <div className="bg-white rounded-2xl p-8 shadow-xl text-center border-4 border-blue-400 transform hover:scale-105 transition-transform">
-                      <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center shadow-lg">
-                        <FontAwesomeIcon icon={badge.icon} className="text-white text-5xl" />
-                      </div>
-                      <div className="border-t-2 border-b-2 border-blue-300 py-4 mb-4">
-                        <div className="text-2xl font-bold text-gray-900 mb-2">{badge.title}</div>
-                        <div className="text-sm font-semibold text-blue-600 uppercase tracking-wider">{badge.subtitle}</div>
-                      </div>
-                      <div className="text-sm text-gray-600">{badge.desc}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Carousel Indicators */}
-            <div className="flex justify-center gap-2 mt-6">
-              {[0, 1, 2, 3].map((idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setTrustBadgeIndex(idx)}
-                  className={`w-3 h-3 rounded-full transition-all ${
-                    trustBadgeIndex === idx ? 'bg-blue-600 w-8' : 'bg-gray-300'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-          
-          {/* Static Grid for Desktop (fallback) */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 hidden md:grid">
-          </div>
-          
-          {/* Additional Trust Badge */}
-          <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-300 text-center max-w-2xl mx-auto">
-            <div className="flex items-center justify-center gap-3 mb-3">
-              <FontAwesomeIcon icon={faShield} className="text-green-600 text-2xl" />
-              <span className="text-lg font-bold text-gray-900">Verified & Trusted by 3,500+ Students</span>
-            </div>
-            <p className="text-sm text-gray-600">All templates have been tested and verified by real students with $2.5M+ in scholarships secured</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Real Stories, Real Results</h2>
-          <p className="text-lg text-gray-600">See how students have maximized their scholarship success.</p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="flex items-center gap-1 mb-4">
-              {[...Array(5)].map((_, i) => (
-                <FontAwesomeIcon key={i} icon={faStar} className="text-yellow-400 text-sm" />
-              ))}
-            </div>
-            <p className="text-gray-700 mb-4 italic">
-              "This template changed everything. I went from applying randomly to winning $15,000 in scholarships. The ROI calculator is genius!"
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center">
-                <span className="text-blue-700 font-bold">AM</span>
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900">Alex M.</div>
-                <div className="text-sm text-gray-600">High School Senior</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="flex items-center gap-1 mb-4">
-              {[...Array(5)].map((_, i) => (
-                <FontAwesomeIcon key={i} icon={faStar} className="text-yellow-400 text-sm" />
-              ))}
-            </div>
-            <p className="text-gray-700 mb-4 italic">
-              "The deadline tracker saved me so many times. I never missed an application and secured $8,000 in scholarships."
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center">
-                <span className="text-blue-700 font-bold">KT</span>
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900">Katie T.</div>
-                <div className="text-sm text-gray-600">College Freshman</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
-            <div className="flex items-center gap-1 mb-4">
-              {[...Array(5)].map((_, i) => (
-                <FontAwesomeIcon key={i} icon={faStar} className="text-yellow-400 text-sm" />
-              ))}
-            </div>
-            <p className="text-gray-700 mb-4 italic">
-              "As a counselor, I recommend this to all my students. It's the most organized system I've seen."
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center">
-                <span className="text-blue-700 font-bold">DR</span>
-              </div>
-              <div>
-                <div className="font-semibold text-gray-900">David R.</div>
-                <div className="text-sm text-gray-600">College Counselor</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Urgency Section */}
-      <section className="bg-gray-900 text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Don't Miss Out!</h2>
-          <p className="text-xl text-gray-300 mb-8">Join over 3,500 students who are maximizing their scholarship success.</p>
-          
-          <div className="bg-gray-800 rounded-lg p-6 mb-8">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm text-gray-400">Claimed</span>
-              <span className="text-sm font-semibold">3,200 / 4,000</span>
-            </div>
-            <div className="w-full bg-gray-700 rounded-full h-3 mb-4">
-              <div className="bg-blue-600 h-3 rounded-full" style={{ width: '80%' }}></div>
-            </div>
-            <p className="text-lg font-semibold">Get Your Free Template Instantly</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Value Calculator Widget */}
-      <section className="bg-gradient-to-br from-blue-50 via-white to-cyan-50 py-8">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl shadow-2xl p-8 border-4 border-blue-400">
-            <div className="text-center mb-6">
-              <h3 className="text-2xl font-bold text-gray-900 mb-2 flex items-center justify-center gap-2">
-                <FontAwesomeIcon icon={faCalculator} className="text-blue-600" />
-                Calculate Your Package
-              </h3>
-              <p className="text-gray-600">See exactly what you're getting for FREE</p>
-              </div>
-            <div className="grid md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-blue-50 rounded-lg p-4 border-2 border-blue-200">
-                <div className="text-sm text-gray-600 mb-1">Base Package</div>
-                <div className="text-2xl font-bold text-blue-600">Scholarship Tracker</div>
-                <div className="text-xs text-gray-500">Complete Template</div>
-              </div>
-              <div className="bg-blue-50 rounded-lg p-4 border-2 border-blue-200">
-                <div className="text-sm text-gray-600 mb-1">Bonus Package</div>
-                <div className="text-2xl font-bold text-blue-600">3 Bonuses</div>
-                <div className="text-xs text-gray-500">Extra Resources</div>
-              </div>
-              <div className="bg-green-50 rounded-lg p-4 border-2 border-green-200">
-                <div className="text-sm text-gray-600 mb-1">Complete Package</div>
-                <div className="text-3xl font-bold text-green-600">All Included</div>
-                <div className="text-xs text-gray-500">Yours FREE!</div>
-            </div>
-          </div>
-            <div className="text-center">
-              <div className="inline-block bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold text-lg">
-                <FontAwesomeIcon icon={faGift} className="mr-2" />
-                Get Everything Today!
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Value Stacking Section */}
-      <section className="bg-gradient-to-br from-blue-50 via-white to-cyan-50 py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Everything You Get - Yours FREE Today
-            </h2>
-            <p className="text-lg text-gray-600">Here's exactly what you'll receive when you claim your spot</p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faTable} className="text-blue-600 text-xl" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg text-gray-900 mb-2">Complete Google Sheets Template</h3>
-                  <p className="text-gray-600 text-sm">4 interconnected tables for tracking scholarships and ROI</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-cyan-200">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faTrophy} className="text-cyan-600 text-xl" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg text-gray-900 mb-2">ROI Calculator</h3>
-                  <p className="text-gray-600 text-sm">Automatic calculator to identify which scholarships are worth your time</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-blue-200">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faHandshake} className="text-blue-600 text-xl" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg text-gray-900 mb-2">Application Strategy Guide</h3>
-                  <p className="text-gray-600 text-sm">Proven strategies to maximize your scholarship success rate</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-cyan-200">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <FontAwesomeIcon icon={faStar} className="text-cyan-600 text-xl" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg text-gray-900 mb-2">Bonus: Deadline Tracker</h3>
-                  <p className="text-gray-600 text-sm">Never miss a deadline with automated tracking system</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-6 text-center text-white">
-            <div className="text-2xl font-bold mb-2">Complete Package</div>
-            <div className="text-lg opacity-90">Yours FREE Today - No Credit Card Required</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Before/After Comparison */}
-      <section className="bg-white py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              See The Difference
-            </h2>
-            <p className="text-lg text-gray-600 mb-6">What happens when you use our template vs. applying blindly</p>
-            
-            {/* Comparison Slider */}
-            <div className="max-w-md mx-auto mb-8">
-              <div className="relative bg-gray-200 rounded-full h-12 flex items-center">
-                <div 
-                  className="absolute left-0 top-0 h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full transition-all duration-300"
-                  style={{ width: `${comparisonSlider}%` }}
-                ></div>
-                <div className="relative z-10 flex items-center justify-between w-full px-4">
-                  <span className="text-white font-bold text-sm">Without</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={comparisonSlider}
-                    onChange={(e) => setComparisonSlider(Number(e.target.value))}
-                    className="flex-1 mx-4 h-2 bg-transparent appearance-none cursor-pointer"
-                    style={{
-                      background: 'transparent'
-                    }}
-                  />
-                  <span className="text-white font-bold text-sm">With Tracker</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-red-50 rounded-xl p-8 border-2 border-red-200">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
-                  <FontAwesomeIcon icon={faXmark} className="text-white text-xl" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900">Without Our Template</h3>
-              </div>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faXmark} className="text-red-500 mt-1" />
-                  <span className="text-gray-700">Apply to random scholarships with no strategy</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faXmark} className="text-red-500 mt-1" />
-                  <span className="text-gray-700">Waste time on low-value opportunities</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faXmark} className="text-red-500 mt-1" />
-                  <span className="text-gray-700">Low success rates (15-20%)</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faXmark} className="text-red-500 mt-1" />
-                  <span className="text-gray-700">Miss deadlines and lose opportunities</span>
-                </li>
-              </ul>
-            </div>
-            
-            <div className="bg-green-50 rounded-xl p-8 border-2 border-green-200">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-                  <FontAwesomeIcon icon={faCheck} className="text-white text-xl" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900">With Our Template</h3>
-              </div>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-500 mt-1" />
-                  <span className="text-gray-700">Track ROI and focus on high-value scholarships</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-500 mt-1" />
-                  <span className="text-gray-700">78% higher success rate with data-driven approach</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-500 mt-1" />
-                  <span className="text-gray-700">Never miss deadlines with automated tracking</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <FontAwesomeIcon icon={faCheck} className="text-green-500 mt-1" />
-                  <span className="text-gray-700">Help secure $2.5M+ in scholarships like 3,500+ students</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Email Capture Form */}
-      <section id="scholarship-form" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="bg-gradient-to-br from-white to-blue-50 rounded-2xl shadow-2xl p-8 md:p-10 border-4 border-blue-400 relative animate-pulse-glow">
-          {/* Trust Badge on Form */}
-          <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-2 rounded-full shadow-lg flex items-center gap-2 z-10">
-            <FontAwesomeIcon icon={faCertificate} />
-            <span className="text-sm font-bold">NACAC 2024 Certified</span>
-          </div>
-          
-          {/* Scarcity Indicator */}
-          <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
-            ⚡ Only {spotsLeft} Spots Left!
-          </div>
-          
-          <div className="text-center mb-8 pt-4">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Get Your Free Template Download</h2>
-            <p className="text-lg text-gray-600 mb-4">Download starts immediately</p>
-            
-            {/* Countdown Timer in Form */}
-            <div className="bg-blue-100 border-2 border-blue-300 rounded-lg p-4 mb-4 inline-block">
-              <div className="flex items-center gap-2 text-blue-700">
-                <FontAwesomeIcon icon={faClock} />
-                <span className="font-semibold">Time Remaining:</span>
-                <span className="font-mono font-bold text-lg">{formatTime(timeLeft)}</span>
-              </div>
-              </div>
-            
-            <div className="flex flex-wrap items-center justify-center gap-4 mt-4">
-              <div className="flex items-center gap-2 text-sm text-gray-600 bg-green-50 px-3 py-1.5 rounded-full">
-                <FontAwesomeIcon icon={faCheck} className="text-green-500" />
-                <span className="font-semibold">College Counselors Approved</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600 bg-cyan-50 px-3 py-1.5 rounded-full">
-                <FontAwesomeIcon icon={faCheck} className="text-cyan-500" />
-                <span className="font-semibold">$2.5M+ Secured</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600 bg-purple-50 px-3 py-1.5 rounded-full">
-                <FontAwesomeIcon icon={faStar} className="text-purple-500" />
-                <span className="font-semibold">78% Higher Success</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Form Progress Indicator */}
-          {formProgress > 0 && (
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-700">Form Progress</span>
-                <span className="text-sm font-bold text-blue-600">{Math.round(formProgress)}%</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div 
-                  className="bg-gradient-to-r from-blue-500 to-blue-600 h-2.5 rounded-full transition-all duration-500"
-                  style={{ width: `${formProgress}%` }}
-                ></div>
-              </div>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4" onFocus={() => {
-            setIsFormFocused(true);
-            setShowScrollPopup(false);
-            setShowTimePopup(false);
-            setShowExitPopup(false);
-          }} onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-              setTimeout(() => setIsFormFocused(false), 100);
-            }
-          }}>
-            <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">First name</label>
-                <input 
-                  type="text" 
-                  id="firstName" 
-                  name="firstName" 
-                  value={formData.firstName} 
-                  onChange={handleInputChange}
-                  onFocus={() => {
-                    setIsFormFocused(true);
-                    setShowScrollPopup(false);
-                    setShowTimePopup(false);
-                    setShowExitPopup(false);
-                  }}
-                  onBlur={() => setTimeout(() => setIsFormFocused(false), 200)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                  required 
-                />
-                </div>
-                <div>
-                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">Last name</label>
-                <input 
-                  type="text" 
-                  id="lastName" 
-                  name="lastName" 
-                  value={formData.lastName} 
-                  onChange={handleInputChange}
-                  onFocus={() => {
-                    setIsFormFocused(true);
-                    setShowScrollPopup(false);
-                    setShowTimePopup(false);
-                    setShowExitPopup(false);
-                  }}
-                  onBlur={() => setTimeout(() => setIsFormFocused(false), 200)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                  required 
-                />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                  Your email
-                  {emailValid === true && <span className="ml-2 text-green-600"><FontAwesomeIcon icon={faCheck} className="text-sm" /></span>}
-                  {emailValid === false && formData.email && <span className="ml-2 text-red-600"><FontAwesomeIcon icon={faXmark} className="text-sm" /></span>}
-                </label>
-              <input 
-                type="email" 
-                id="email" 
-                name="email" 
-                value={formData.email} 
-                onChange={handleInputChange}
-                onFocus={() => setIsFormFocused(true)}
-                onBlur={() => setTimeout(() => setIsFormFocused(false), 200)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition ${
-                  emailValid === true ? 'border-green-500 bg-green-50' : 
-                  emailValid === false && formData.email ? 'border-red-500 bg-red-50' : 
-                  'border-gray-300 focus:border-blue-500'
-                }`}
-                required 
-              />
-              {emailValid === false && formData.email && (
-                <p className="text-xs text-red-600 mt-1">Please enter a valid email address</p>
-              )}
-              {emailValid === true && (
-                <p className="text-xs text-green-600 mt-1">✓ Valid email address</p>
-              )}
-              </div>
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Create Password</label>
-              <input 
-                type="password" 
-                id="password" 
-                name="password" 
-                value={formData.password} 
-                onChange={handleInputChange}
-                onFocus={() => setIsFormFocused(true)}
-                onBlur={() => setTimeout(() => setIsFormFocused(false), 200)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                required 
-                minLength={6} 
-                placeholder="Minimum 6 characters" 
-              />
-                <p className="text-xs text-gray-500 mt-1">Password must be at least 6 characters long</p>
-              </div>
-            <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="studentLevel" className="block text-sm font-medium text-gray-700 mb-1">Student Level</label>
-                <select 
-                  id="studentLevel" 
-                  name="studentLevel" 
-                  value={formData.studentLevel} 
-                  onChange={handleInputChange}
-                  onFocus={() => {
-                    setIsFormFocused(true);
-                    setShowScrollPopup(false);
-                    setShowTimePopup(false);
-                    setShowExitPopup(false);
-                  }}
-                  onBlur={() => setTimeout(() => setIsFormFocused(false), 200)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white text-gray-900" 
-                  required
+                <a
+                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#16a34a] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#16a34a]/90 transition-colors"
+                  href="#download-form"
                 >
-                  <option value="" disabled>Select level</option>
-                    <option value="middle-school">Middle School</option>
-                    <option value="high-school-freshman">High School Freshman</option>
-                    <option value="high-school-sophomore">High School Sophomore</option>
-                    <option value="high-school-junior">High School Junior</option>
-                    <option value="high-school-senior">High School Senior</option>
-                    <option value="college-freshman">College Freshman</option>
-                    <option value="college-sophomore">College Sophomore</option>
-                    <option value="college-junior">College Junior</option>
-                    <option value="college-senior">College Senior</option>
-                    <option value="graduate-student">Graduate Student</option>
-                    <option value="parent-guardian">Parent/Guardian</option>
-                    <option value="teacher-educator">Teacher/Educator</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="schoolUniversity" className="block text-sm font-medium text-gray-700 mb-1">High School/University</label>
-                <input 
-                  type="text" 
-                  id="schoolUniversity" 
-                  name="schoolUniversity" 
-                  value={formData.schoolUniversity} 
-                  onChange={handleInputChange}
-                  onFocus={() => {
-                    setIsFormFocused(true);
-                    setShowScrollPopup(false);
-                    setShowTimePopup(false);
-                    setShowExitPopup(false);
-                  }}
-                  onBlur={() => setTimeout(() => setIsFormFocused(false), 200)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                  required 
-                />
-                </div>
+                  <span className="truncate">Get Free Tracker + List</span>
+                </a>
               </div>
-              {submitMessage.text && (
-              <div className={`p-4 rounded-lg text-sm ${
-                  submitMessage.type === 'success' 
-                    ? 'bg-green-50 text-green-800 border border-green-200' 
-                    : 'bg-red-50 text-red-800 border border-red-200'
-                }`}>
-                  {submitMessage.text}
+            </div>
+          </header>
+
+          <main className="flex flex-1 justify-center py-5 sm:py-10">
+            <div className="flex flex-col max-w-5xl flex-1 px-4 sm:px-0">
+              {/* Hero Section with Badge */}
+              <section className="py-10 sm:py-16">
+                <div className="flex flex-col gap-8 px-4">
+                  <div className="flex flex-col gap-6 items-center text-center max-w-4xl mx-auto">
+                    {/* Featured Badge */}
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16a34a]/10 text-[#16a34a] text-sm font-semibold">
+                      <span className="material-symbols-outlined text-base">table_chart</span>
+                      <span>Smart Scholarship Tracker</span>
+                    </div>
+
+                    <div className="flex flex-col gap-3 text-center">
+                      <h1 className="text-[#111418] text-4xl font-black leading-tight tracking-[-0.033em] sm:text-5xl">
+                        Stop&nbsp;Applying&nbsp;to&nbsp;100&nbsp;Scholarships&nbsp;Blindly.
+                        <br />
+                        Track&nbsp;ROI&nbsp;&&nbsp;Win&nbsp;More&nbsp;with&nbsp;Less&nbsp;Work.
+                      </h1>
+                      <h2 className="text-[#617589] text-base font-normal leading-normal sm:text-lg max-w-3xl mx-auto">
+                        Google Sheets system + 50 vetted scholarships with real win rates and effort scores.
+                      </h2>
+                    </div>
+
+                    <a
+                      className="flex w-full sm:w-auto max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-[#16a34a] text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-[#16a34a]/90 transition-colors"
+                      href="#download-form"
+                    >
+                      <span className="truncate">Get Free Tracker + List</span>
+                    </a>
+                  </div>
                 </div>
-              )}
-              <button 
-                type="submit" 
-                disabled={isSubmitting}
-              className="w-full bg-green-600 text-white py-4 rounded-lg font-semibold text-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="animate-spin">⏳</span>
-                    <span>Submitting...</span>
-                  </>
-                ) : (
-                  <>
-                    <FontAwesomeIcon icon={faDownload} />
-                    Download Free Template
-                  </>
-                )}
-              </button>
-            {/* Risk Reversal */}
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-lg p-4 mt-4">
-              <div className="flex items-start gap-3">
-                <FontAwesomeIcon icon={faShield} className="text-green-600 text-2xl mt-1" />
-                <div>
-                  <div className="font-bold text-gray-900 mb-1">100% Free Guarantee</div>
-                  <div className="text-sm text-gray-700">No credit card required. Instant access. Unsubscribe anytime. We respect your privacy - no spam, ever.</div>
+              </section>
+
+              {/* Problem Statement */}
+              <section className="py-10 sm:py-16">
+                <div className="text-center px-4 max-w-3xl mx-auto">
+                  <p className="text-[#617589] text-lg leading-relaxed">
+                    Spending hours on $500 awards while missing $10k ones.
+                  </p>
+                </div>
+              </section>
+
+              {/* Value Proposition Section */}
+              <section className="py-10 sm:py-16">
+                <div className="text-center px-4">
+                  <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">What You'll Get</h2>
+                  <p className="mt-4 text-lg text-[#617589]">Everything you need to maximize your scholarship ROI.</p>
+                </div>
+                <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 px-4">
+                  <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
+                    <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#16a34a]/10 text-[#16a34a] mb-4">
+                      <span className="material-symbols-outlined">table_chart</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#111418]">Tracks Time Spent vs. Award Size</h3>
+                    <p className="mt-2 text-sm text-[#617589]">See exactly which scholarships are worth your time.</p>
+                  </div>
+                  <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
+                    <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#16a34a]/10 text-[#16a34a] mb-4">
+                      <span className="material-symbols-outlined">monetization_on</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#111418]">50 Pre-Loaded Scholarships</h3>
+                    <p className="mt-2 text-sm text-[#617589]">With avg. award & difficulty ratings included.</p>
+                  </div>
+                  <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
+                    <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#16a34a]/10 text-[#16a34a] mb-4">
+                      <span className="material-symbols-outlined">analytics</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#111418]">Built-in ROI Calculator</h3>
+                    <p className="mt-2 text-sm text-[#617589]">Automatically calculates dollars per hour spent.</p>
+                  </div>
+                  <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
+                    <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#16a34a]/10 text-[#16a34a] mb-4">
+                      <span className="material-symbols-outlined">content_copy</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#111418]">Instant Duplicate to Google Drive</h3>
+                    <p className="mt-2 text-sm text-[#617589]">Make unlimited copies for multiple students.</p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Social Proof Section */}
+              <section className="py-10 sm:py-16">
+                <div className="px-4">
+                  <h4 className="text-[#617589] text-sm font-bold leading-normal tracking-[0.015em] py-2 text-center">
+                    Used by 1,800+ families • Average user wins $4,200+ more
+                  </h4>
+                </div>
+              </section>
+
+              {/* Testimonial Section */}
+              <section className="py-10 sm:py-16">
+                <div className="text-center px-4">
+                  <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">What Families Are Saying</h2>
+                </div>
+                <div className="mt-12 max-w-2xl mx-auto px-4 relative">
+                  <div className="relative overflow-hidden">
+                    {testimonials.map((testimonial, index) => (
+                      <div
+                        key={index}
+                        className={`transition-all duration-500 ease-in-out ${index === currentTestimonial
+                          ? 'opacity-100 translate-x-0'
+                          : 'opacity-0 absolute top-0 left-0 w-full translate-x-full'
+                          }`}
+                      >
+                        <div className="flex flex-col gap-4 bg-white p-6 rounded-xl border border-gray-200">
+                          <div className="flex items-center gap-3">
+                            <div className={`bg-gradient-to-br ${testimonial.gradient} rounded-full w-10 h-10`}></div>
+                            <div className="flex-1">
+                              <p className="text-[#111418] text-base font-medium leading-normal">{testimonial.name}</p>
+                              <p className="text-[#617589] text-sm font-normal leading-normal">{testimonial.role}</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-0.5 text-yellow-500">
+                            <span className="material-symbols-outlined">star</span>
+                            <span className="material-symbols-outlined">star</span>
+                            <span className="material-symbols-outlined">star</span>
+                            <span className="material-symbols-outlined">star</span>
+                            <span className="material-symbols-outlined">star</span>
+                          </div>
+                          <p className="text-[#111418] text-base font-normal leading-normal">
+                            "{testimonial.text}"
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {/* Dots indicator */}
+                  <div className="flex justify-center gap-2 mt-6">
+                    {testimonials.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentTestimonial(index)}
+                        className={`w-2 h-2 rounded-full transition-all ${index === currentTestimonial ? 'bg-[#16a34a] w-8' : 'bg-gray-300'
+                          }`}
+                        aria-label={`Go to testimonial ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Lead Capture Form Section */}
+              <section className="py-10 sm:py-16" id="download-form">
+                <div className="bg-white p-8 sm:p-12 rounded-xl border border-gray-200">
+                  <div className="max-w-xl mx-auto text-center">
+                    <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                      Drop Your Email for Instant Access
+                    </h2>
+                    <p className="mt-4 text-lg text-[#617589]">
+                      No spam ever. Get your tracker in seconds.
+                    </p>
+                    <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+                      <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="flex-1">
+                          <label className="sr-only" htmlFor="first-name">First Name</label>
+                          <input
+                            className="w-full h-12 px-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a] outline-none"
+                            id="first-name"
+                            name="firstName"
+                            value={formData.firstName}
+                            onChange={handleInputChange}
+                            placeholder="First Name"
+                            type="text"
+                            required
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <label className="sr-only" htmlFor="email-address">Email address</label>
+                          <input
+                            className="w-full h-12 px-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#16a34a] focus:border-[#16a34a] outline-none"
+                            id="email-address"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            placeholder="Enter your email"
+                            type="email"
+                            required
+                          />
+                        </div>
+                      </div>
+                      <button
+                        className="flex items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-[#16a34a] text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-[#16a34a]/90 transition-colors disabled:opacity-50"
+                        type="submit"
+                        disabled={isSubmitting}
+                      >
+                        <span className="truncate">
+                          {isSubmitting ? 'Sending...' : 'Get My Free Tracker'}
+                        </span>
+                      </button>
+                    </form>
+
+                    {submitMessage.text && (
+                      <div className={`mt-4 p-4 rounded-lg text-sm ${submitMessage.type === 'success'
+                        ? 'bg-green-50 text-green-800 border border-green-200'
+                        : 'bg-red-50 text-red-800 border border-red-200'
+                        }`}>
+                        {submitMessage.text}
+                      </div>
+                    )}
+
+                    <p className="mt-4 text-xs text-[#617589]">
+                      No spam, ever. Unsubscribe at any time.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* FAQ Section */}
+              <section className="py-10 sm:py-16">
+                <div className="text-center px-4 mb-12">
+                  <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Frequently Asked Questions</h2>
+                </div>
+                <div className="max-w-3xl mx-auto px-4 space-y-4">
+                  {[
+                    {
+                      question: "What is the best scholarship tracker spreadsheet for 2025?",
+                      answer: "This Google Sheets ROI tracker with built-in calculator and 50 pre-vetted high-value awards — already used by 1,800+ families to win thousands extra."
+                    },
+                    {
+                      question: "Are the 50 scholarships actually high-value?",
+                      answer: "Yes — hand-curated list averages $8,400 per award, updated December 2025, with real deadlines, effort scores, and historical win rates."
+                    },
+                    {
+                      question: "Does it calculate ROI automatically?",
+                      answer: "Enter hours spent and award amount; the sheet instantly shows dollars-per-hour and ranks every scholarship by true return on your time."
+                    },
+                    {
+                      question: "Can multiple students use the same sheet?",
+                      answer: "Just make a copy in seconds — perfect for siblings, entire caseloads, or counselors managing hundreds of students at once."
+                    },
+                    {
+                      question: "Is the template really free?",
+                      answer: "100% free forever — you get the full Google Sheets template plus the 50-scholarship database the moment you click. No spam, no upsell."
+                    }
+                  ].map((faq, index) => (
+                    <div key={index} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                      <button
+                        onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                        className="w-full p-6 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
+                      >
+                        <h3 className="text-lg font-bold text-[#111418] pr-4">
+                          {faq.question}
+                        </h3>
+                        <span className={`material-symbols-outlined text-[#16a34a] transition-transform ${openFaq === index ? 'rotate-180' : ''}`}>
+                          expand_more
+                        </span>
+                      </button>
+                      <div className={`overflow-hidden transition-all duration-300 ${openFaq === index ? 'max-h-96' : 'max-h-0'}`}>
+                        <p className="px-6 pb-6 text-[#617589]">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </main>
+
+          {/* Footer */}
+          <footer className="bg-white border-t border-gray-200">
+            <div className="max-w-5xl mx-auto py-8 px-4 sm:px-10">
+              <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p className="text-sm text-[#617589]">© 2024 Scholarship ROI Tracker. All rights reserved.</p>
+                <div className="flex gap-6 text-[#617589]">
+                  <a className="hover:text-[#16a34a] transition-colors" href="#">Privacy Policy</a>
+                  <a className="hover:text-[#16a34a] transition-colors" href="#">Terms of Service</a>
                 </div>
               </div>
             </div>
-            
-            <div className="flex flex-wrap justify-center gap-4 pt-4">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                <FontAwesomeIcon icon={faLock} className="text-green-500" />
-                <span>Secure & Private</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                <FontAwesomeIcon icon={faCheck} className="text-green-500" />
-                <span>Instant Access</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                <FontAwesomeIcon icon={faGift} className="text-green-500" />
-                <span>100% Free Forever</span>
-                </div>
-              </div>
-            </form>
-          </div>
-      </section>
-
-      {/* Enhanced Mobile Sticky CTA */}
-      {showStickyCTA && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-blue-400 shadow-2xl z-[60] p-3 md:hidden">
-          <div className="flex gap-2">
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                setShowSharePopup(true);
-              }}
-              className="bg-gray-100 text-gray-700 px-4 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-gray-200 transition-colors"
-            >
-              <FontAwesomeIcon icon={faShare} />
-            </button>
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="flex-1 bg-gradient-to-r from-blue-600 to-blue-500 text-white py-3 rounded-lg font-bold text-base shadow-lg flex items-center justify-center gap-2 animate-pulse"
-            >
-              <FontAwesomeIcon icon={faDownload} />
-              Get Free Tracker
-            </button>
+          </footer>
         </div>
       </div>
-      )}
 
-      {/* Desktop Sticky CTA */}
-      {showStickyCTA && (
-        <div className="fixed bottom-6 right-6 z-50 hidden md:block">
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('scholarship-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-8 py-4 rounded-full font-bold text-lg shadow-2xl flex items-center gap-3 hover:scale-110 transition-transform animate-bounce"
-          >
-            <FontAwesomeIcon icon={faDownload} />
-            <span>Get Template</span>
-            <FontAwesomeIcon icon={faArrowUp} />
-          </button>
-        </div>
-      )}
-
-      {/* FAQ Section */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">Frequently Asked Questions</h2>
-        <div className="space-y-4">
-          {[
-            { q: "Is this template really free?", a: "Yes! The complete Google Sheets template is completely free. No credit card required." },
-            { q: "Do I need Google Sheets to use this?", a: "Yes, but it's free! You can access Google Sheets with any Google account. The template works best in Google Sheets but can also be downloaded as Excel." },
-            { q: "Can I customize the template?", a: "Absolutely! The Google Sheets format allows you to edit every cell, add your own columns, and personalize the entire template to your needs." }
-          ].map((faq, idx) => (
-            <div key={idx} className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">{faq.q}</h3>
-                <FontAwesomeIcon icon={faCheck} className="text-blue-600" />
-              </div>
-              <p className="text-gray-600 mt-2">{faq.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="flex items-center gap-2 mb-4 md:mb-0">
-              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-                <FontAwesomeIcon icon={faTable} className="text-white text-sm" />
-              </div>
-              <span className="text-xl font-bold">Orbit AI</span>
-            </div>
-            <div className="flex flex-wrap gap-6 text-sm">
-              <a href="#" className="hover:text-blue-400 transition-colors">About</a>
-              <a href="#" className="hover:text-blue-400 transition-colors">Resources</a>
-              <a href="#" className="hover:text-blue-400 transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-blue-400 transition-colors">Terms of Service</a>
-            </div>
-          </div>
-          <div className="mt-6 text-center text-sm text-gray-400">
-            © 2024 Orbit AI. All Rights Reserved.
-        </div>
-      </div>
-      </footer>
+      {/* Material Symbols Icons */}
+      <style>{`
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+      `}</style>
     </div>
   );
 }
