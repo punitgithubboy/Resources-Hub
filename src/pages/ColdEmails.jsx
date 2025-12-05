@@ -84,18 +84,19 @@ function ColdEmails() {
           {/* TopNavBar */}
           <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm">
             <div className="max-w-5xl mx-auto">
-              <div className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
-                <div className="flex items-center gap-4 text-[#f97316]">
-                  <div className="w-6 h-6">
+              <div className="flex items-center justify-between border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
+                <div className="flex items-center gap-2 sm:gap-4 text-[#f97316]">
+                  <div className="w-6 h-6 shrink-0">
                     <img src="/orbit-logo-black.svg" alt="Orbit" className="w-full h-full" />
                   </div>
-                  <h2 className="text-[#111418] text-lg font-bold leading-tight tracking-[-0.015em]">Cold Email Templates</h2>
+                  <h2 className="text-[#111418] text-base sm:text-lg font-bold leading-tight tracking-[-0.015em]">Cold Email Templates</h2>
                 </div>
                 <a
-                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#f97316] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#f97316]/90 transition-colors"
+                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-3 sm:px-4 bg-[#f97316] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#f97316]/90 transition-colors shrink-0 ml-2"
                   href="#download-form"
                 >
-                  <span className="truncate">Download Free Templates</span>
+                  <span className="truncate sm:hidden">Download</span>
+                  <span className="truncate hidden sm:block">Download Free Templates</span>
                 </a>
               </div>
             </div>
@@ -192,8 +193,8 @@ function ColdEmails() {
                       <div
                         key={index}
                         className={`transition-all duration-500 ease-in-out ${index === currentTestimonial
-                            ? 'opacity-100 translate-x-0'
-                            : 'opacity-0 absolute top-0 left-0 w-full translate-x-full'
+                          ? 'opacity-100 translate-x-0'
+                          : 'opacity-0 absolute top-0 left-0 w-full translate-x-full'
                           }`}
                       >
                         <div className="flex flex-col gap-4 bg-white p-6 rounded-xl border border-gray-200">

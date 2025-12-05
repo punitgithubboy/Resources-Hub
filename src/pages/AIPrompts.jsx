@@ -130,7 +130,7 @@ function AIPrompts() {
                       <h1 className="text-[#111418] text-4xl font-black leading-tight tracking-[-0.033em] sm:text-5xl">
                         Stop Drowning in Admin Work.
                         <br />
-                        Get&nbsp;100&nbsp;AI&nbsp;Prompts&nbsp;That&nbsp;Actually&nbsp;Save&nbsp;Time.
+                        Get 100 AI Prompts That Actually Save Time.
                       </h1>
                       <h2 className="text-[#617589] text-base font-normal leading-normal sm:text-lg max-w-3xl mx-auto">
                         School counselors use these to cut busywork and get back to students. Grab them free in 30 seconds.

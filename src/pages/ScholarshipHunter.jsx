@@ -84,18 +84,19 @@ function ScholarshipHunter() {
           {/* TopNavBar */}
           <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm">
             <div className="max-w-5xl mx-auto">
-              <div className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
-                <div className="flex items-center gap-4 text-[#16a34a]">
-                  <div className="w-6 h-6">
+              <div className="flex items-center justify-between border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
+                <div className="flex items-center gap-2 sm:gap-4 text-[#16a34a]">
+                  <div className="w-6 h-6 shrink-0">
                     <img src="/orbit-logo-black.svg" alt="Orbit" className="w-full h-full" />
                   </div>
-                  <h2 className="text-[#111418] text-lg font-bold leading-tight tracking-[-0.015em]">Scholarship ROI Tracker</h2>
+                  <h2 className="text-[#111418] text-base sm:text-lg font-bold leading-tight tracking-[-0.015em]">Scholarship ROI Tracker</h2>
                 </div>
                 <a
-                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#16a34a] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#16a34a]/90 transition-colors"
+                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-3 sm:px-4 bg-[#16a34a] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#16a34a]/90 transition-colors shrink-0 ml-2"
                   href="#download-form"
                 >
-                  <span className="truncate">Get Free Tracker + List</span>
+                  <span className="truncate sm:hidden">Get Tracker</span>
+                  <span className="truncate hidden sm:block">Get Free Tracker + List</span>
                 </a>
               </div>
             </div>
@@ -115,9 +116,9 @@ function ScholarshipHunter() {
 
                     <div className="flex flex-col gap-3 text-center">
                       <h1 className="text-[#111418] text-4xl font-black leading-tight tracking-[-0.033em] sm:text-5xl">
-                        Stop&nbsp;Applying&nbsp;to&nbsp;100&nbsp;Scholarships&nbsp;Blindly.
+                        Stop Applying to 100 Scholarships Blindly.
                         <br />
-                        Track&nbsp;ROI&nbsp;&&nbsp;Win&nbsp;More&nbsp;with&nbsp;Less&nbsp;Work.
+                        Track ROI & Win More with Less Work.
                       </h1>
                       <h2 className="text-[#617589] text-base font-normal leading-normal sm:text-lg max-w-3xl mx-auto">
                         Google Sheets system + 50 vetted scholarships with real win rates and effort scores.
