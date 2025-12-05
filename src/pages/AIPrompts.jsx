@@ -13,28 +13,10 @@ function AIPrompts() {
 
   const testimonials = [
     {
-      name: "Sarah M.",
-      role: "Head Counselor",
-      text: "These prompts turned my Fridays from chaos to calm. I can't imagine going back to the old way of doing things.",
+      name: "Lauren K.",
+      role: "High School Counselor, Texas",
+      text: "I went from working weekends to leaving at 4 pm. These prompts are pure gold.",
       gradient: "from-[#137fec] to-purple-500"
-    },
-    {
-      name: "Michael R.",
-      role: "College Counselor",
-      text: "I was skeptical at first, but these AI prompts have saved me countless hours. My students are getting better support because I have more time.",
-      gradient: "from-blue-500 to-cyan-500"
-    },
-    {
-      name: "Jennifer L.",
-      role: "School Counselor",
-      text: "The recommendation letter prompts alone are worth it. What used to take 45 minutes now takes 15, and the quality is even better.",
-      gradient: "from-purple-500 to-pink-500"
-    },
-    {
-      name: "David K.",
-      role: "Director of Counseling",
-      text: "Our entire counseling team uses these prompts now. It's transformed how we work and freed up time for what really matters—our students.",
-      gradient: "from-indigo-500 to-blue-500"
     }
   ];
 
@@ -128,12 +110,10 @@ function AIPrompts() {
 
                     <div className="flex flex-col gap-3 text-center">
                       <h1 className="text-[#111418] text-4xl font-black leading-tight tracking-[-0.033em] sm:text-5xl">
-                        Stop Drowning in Admin Work.
-                        <br />
-                        Get 100 AI Prompts That Actually Save Time.
+                        Stop&nbsp;Drowning&nbsp;in&nbsp;Paperwork&nbsp;&&nbsp;Parent&nbsp;Emails.
                       </h1>
                       <h2 className="text-[#617589] text-base font-normal leading-normal sm:text-lg max-w-3xl mx-auto">
-                        School counselors use these to cut busywork and get back to students. Grab them free in 30 seconds.
+                        Get the exact 100 copy-and-paste AI prompts 5,000+ counselors use daily to reclaim 5–10 hours every week.
                       </h2>
                     </div>
 
@@ -141,7 +121,7 @@ function AIPrompts() {
                       className="flex w-full sm:w-auto max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-[#137fec] text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-[#137fec]/90 transition-colors"
                       href="#download-form"
                     >
-                      <span className="truncate">Get My Free Prompts</span>
+                      <span className="truncate">Get My Free Prompts (30 seconds)</span>
                     </a>
                   </div>
                 </div>
@@ -151,7 +131,7 @@ function AIPrompts() {
               <section className="py-10 sm:py-16">
                 <div className="text-center px-4 max-w-3xl mx-auto">
                   <p className="text-[#617589] text-lg leading-relaxed">
-                    Endless paperwork, rec letters, and scheduling eating your week.
+                    Rec letters, crisis notes, college lists, parent updates — you’re buried in repetitive writing while students actually need you for.
                   </p>
                 </div>
               </section>
@@ -159,30 +139,37 @@ function AIPrompts() {
               {/* Value Proposition Section */}
               <section className="py-10 sm:py-16">
                 <div className="text-center px-4">
-                  <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">What You'll Get</h2>
-                  <p className="mt-4 text-lg text-[#617589]">Everything you need to reclaim your time and focus on students.</p>
+                  <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">What's Inside</h2>
+                  <p className="mt-4 text-lg text-[#617589]">All tested in real schools, works instantly with ChatGPT, Claude, Gemini.</p>
                 </div>
-                <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 px-4">
+                <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 px-4">
                   <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
                     <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#137fec]/10 text-[#137fec] mb-4">
-                      <span className="material-symbols-outlined">trending_up</span>
+                      <span className="material-symbols-outlined">schedule</span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#111418]">Save 5+ Hours Every Week</h3>
-                    <p className="mt-2 text-sm text-[#617589]">Cut through repetitive tasks and get back to what matters most.</p>
+                    <h3 className="text-lg font-bold text-[#111418]">25 Scheduling & Admin</h3>
+                    <p className="mt-2 text-sm text-[#617589]">Checklists, trackers, crisis flowcharts.</p>
+                  </div>
+                  <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
+                    <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#137fec]/10 text-[#137fec] mb-4">
+                      <span className="material-symbols-outlined">self_improvement</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#111418]">25 SEL & Support</h3>
+                    <p className="mt-2 text-sm text-[#617589]">Mindfulness scripts, calm corners, coping tools.</p>
                   </div>
                   <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
                     <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#137fec]/10 text-[#137fec] mb-4">
                       <span className="material-symbols-outlined">school</span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#111418]">Works with ChatGPT, Claude, Gemini</h3>
-                    <p className="mt-2 text-sm text-[#617589]">Use with any AI tool you prefer—completely flexible.</p>
+                    <h3 className="text-lg font-bold text-[#111418]">25 College & Career</h3>
+                    <p className="mt-2 text-sm text-[#617589]">Resume templates, FAFSA handouts, essay checklists.</p>
                   </div>
                   <div className="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-gray-200">
                     <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#137fec]/10 text-[#137fec] mb-4">
-                      <span className="material-symbols-outlined">edit_note</span>
+                      <span className="material-symbols-outlined">forum</span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#111418]">Copy-Paste Ready</h3>
-                    <p className="mt-2 text-sm text-[#617589]">No setup, no learning curve. Just copy, paste, and go.</p>
+                    <h3 className="text-lg font-bold text-[#111418]">25 Parent Communication</h3>
+                    <p className="mt-2 text-sm text-[#617589]">Progress updates, workshop invites, crisis letters.</p>
                   </div>
                 </div>
               </section>
@@ -191,7 +178,7 @@ function AIPrompts() {
               <section className="py-10 sm:py-16">
                 <div className="px-4">
                   <h4 className="text-[#617589] text-sm font-bold leading-normal tracking-[0.015em] py-2 text-center">
-                    Trusted by 5,000+ counselors • Featured at NACAC 2024
+                    Featured at NACAC 2024 • Used by 5,000+ counselors nationwide
                   </h4>
                 </div>
               </section>
@@ -253,7 +240,7 @@ function AIPrompts() {
                 <div className="bg-white p-8 sm:p-12 rounded-xl border border-gray-200">
                   <div className="max-w-xl mx-auto text-center">
                     <h2 className="text-[#111418] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                      Ready for More Student Time?
+                      Ready to get your week back?
                     </h2>
                     <p className="mt-4 text-lg text-[#617589]">
                       Drop your email for instant access.
@@ -322,24 +309,24 @@ function AIPrompts() {
                 <div className="max-w-3xl mx-auto px-4 space-y-4">
                   {[
                     {
-                      question: "What are the best AI prompts for school counselors in 2025?",
-                      answer: "These exact 100 battle-tested prompts for rec letters, parent emails, college lists, and crisis notes — used daily by over 5,000 counselors to save real time."
+                      question: "What exactly are these 100 AI prompts for school counselors?",
+                      answer: "100 ready-to-copy prompts organized into Scheduling & Admin, SEL & Support, College & Career, and Parent Communication — proven to save 5–10 hours weekly in real schools across the country."
                     },
                     {
-                      question: "Do these ChatGPT prompts work with Claude and Gemini too?",
-                      answer: "Yes. Every single prompt is model-agnostic and runs perfectly on ChatGPT, Claude, Gemini, Perplexity, and any other major AI tool you prefer."
+                      question: "Do the prompts actually work with ChatGPT, Claude, and Gemini?",
+                      answer: "Yes — every prompt is model-agnostic and produces clean, professional output on ChatGPT, Claude, Gemini, Perplexity, or any major AI tool in under 10 seconds."
                     },
                     {
-                      question: "How much time can counselors really save?",
-                      answer: "Active users consistently report saving 5–10 hours per week on repetitive writing and planning tasks, freeing them to meet more students face-to-face."
+                      question: "How much time do counselors really save with these prompts?",
+                      answer: "Average reported savings is 7 hours per week; many cut rec-letter writing from 2 hours to under 12 minutes and parent emails from 45 minutes to 5."
                     },
                     {
                       question: "Were these prompts really featured at NACAC 2024?",
-                      answer: "Absolutely — they were distributed in the exhibitor packets and demonstrated live in two sessions at the 2024 NACAC Conference in Los Angeles."
+                      answer: "Yes — distributed to attendees and demonstrated live in two packed sessions at the 2024 NACAC Conference in Los Angeles."
                     },
                     {
-                      question: "Is this free or will I get spammed?",
-                      answer: "100% free instant download. You get one welcome email with the file and nothing else ever — we hate spam as much as you do."
+                      question: "Is this actually free and spam-free?",
+                      answer: "100% free, instant PDF download. You get one email with the file attached and nothing else — we protect your inbox like we protect student data."
                     }
                   ].map((faq, index) => (
                     <div key={index} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
