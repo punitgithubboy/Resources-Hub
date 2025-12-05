@@ -79,18 +79,19 @@ function AIPrompts() {
           {/* TopNavBar */}
           <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm">
             <div className="max-w-5xl mx-auto">
-              <div className="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
-                <div className="flex items-center gap-4 text-[#137fec]">
-                  <div className="w-6 h-6">
+              <div className="flex items-center justify-between border-b border-solid border-gray-200 px-4 sm:px-10 py-3">
+                <div className="flex items-center gap-2 sm:gap-4 text-[#137fec]">
+                  <div className="w-6 h-6 shrink-0">
                     <img src="/orbit-logo-black.svg" alt="Orbit" className="w-full h-full" />
                   </div>
-                  <h2 className="text-[#111418] text-lg font-bold leading-tight tracking-[-0.015em]">AI Prompts</h2>
+                  <h2 className="text-[#111418] text-base sm:text-lg font-bold leading-tight tracking-[-0.015em]">AI Prompts</h2>
                 </div>
                 <a
-                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#137fec] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#137fec]/90 transition-colors"
+                  className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-3 sm:px-4 bg-[#137fec] text-white text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#137fec]/90 transition-colors shrink-0 ml-2"
                   href="#download-form"
                 >
-                  <span className="truncate">Get My Free Prompts</span>
+                  <span className="truncate sm:hidden">Get Prompts</span>
+                  <span className="truncate hidden sm:block">Get My Free Prompts</span>
                 </a>
               </div>
             </div>
@@ -109,8 +110,8 @@ function AIPrompts() {
                     </div>
 
                     <div className="flex flex-col gap-3 text-center">
-                      <h1 className="text-[#111418] text-4xl font-black leading-tight tracking-[-0.033em] sm:text-5xl">
-                        Stop&nbsp;Drowning&nbsp;in&nbsp;Paperwork&nbsp;&&nbsp;Parent&nbsp;Emails.
+                      <h1 className="text-[#111418] text-[4.2vw] sm:text-5xl font-black leading-tight tracking-[-0.033em] whitespace-nowrap">
+                        Stop Drowning in Paperwork & Parent Emails.
                       </h1>
                       <h2 className="text-[#617589] text-base font-normal leading-normal sm:text-lg max-w-3xl mx-auto">
                         Get the exact 100 copy-and-paste AI prompts 5,000+ counselors use daily to reclaim 5–10 hours every week.
