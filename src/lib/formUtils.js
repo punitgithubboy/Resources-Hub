@@ -5,11 +5,11 @@ const hashPassword = async (password) => {
   try {
     // Generate a random salt
     const salt = crypto.getRandomValues(new Uint8Array(16));
-    
+
     // Convert password to ArrayBuffer
     const encoder = new TextEncoder();
     const passwordData = encoder.encode(password);
-    
+
     // Import the password as a key
     const keyMaterial = await crypto.subtle.importKey(
       'raw',
@@ -18,7 +18,7 @@ const hashPassword = async (password) => {
       false,
       ['deriveBits']
     );
-    
+
     // Derive key using PBKDF2
     const hashBuffer = await crypto.subtle.deriveBits(
       {
@@ -30,11 +30,11 @@ const hashPassword = async (password) => {
       keyMaterial,
       256 // 256 bits = 32 bytes
     );
-    
+
     // Convert salt and hash to base64 strings for storage
     const saltBase64 = btoa(String.fromCharCode(...salt));
     const hashBase64 = btoa(String.fromCharCode(...new Uint8Array(hashBuffer)));
-    
+
     // Return combined salt:hash format for storage
     return `${saltBase64}:${hashBase64}`;
   } catch (error) {
@@ -52,7 +52,7 @@ export const downloadFile = (filename, formType) => {
       window.open(googleSheetsUrl, '_blank');
       return;
     }
-    
+
     // Map form types to their respective Google Sheets/Docs links or file downloads
     if (formType === 'intern-list') {
       // 50 Intern List - Google Sheets
@@ -126,11 +126,11 @@ export const handleFormSubmit = async (formData, formType, setSubmitMessage, set
   // Check if Supabase is configured
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  
+
   if (!supabaseUrl || !supabaseKey) {
-    setSubmitMessage({ 
-      type: 'error', 
-      text: 'Database not configured. Please set up Supabase credentials in .env file.' 
+    setSubmitMessage({
+      type: 'error',
+      text: 'Database not configured. Please set up Supabase credentials in .env file.'
     });
     setIsSubmitting(false);
     return;
@@ -203,7 +203,7 @@ export const handleFormSubmit = async (formData, formType, setSubmitMessage, set
 
     // Prepare data based on form type
     let cleanData = {};
-    
+
     if (formType === 'ai-prompts') {
       cleanData = {
         email: formData.workEmail,
@@ -270,7 +270,7 @@ export const handleFormSubmit = async (formData, formType, setSubmitMessage, set
 
     // Remove any null, undefined, or empty string values (but keep password and form_type)
     const finalData = Object.fromEntries(
-      Object.entries(cleanData).filter(([key, value]) => 
+      Object.entries(cleanData).filter(([key, value]) =>
         key === 'password' || key === 'form_type' || (value !== null && value !== undefined && value !== '')
       )
     );
@@ -279,6 +279,54 @@ export const handleFormSubmit = async (formData, formType, setSubmitMessage, set
     if (import.meta.env.DEV) {
       console.log('=== FORM SUBMISSION DEBUG ===');
       console.log('Form Type:', formType);
+
+    }
+
+    // --- NEW: Capture Lead for Marketing Attribution (Dual Write) ---
+    try {
+      // We need to access getAttributionData. Since this is a plain function, we can't use the hook directly.
+      // We will read from sessionStorage manually here to match the hook's logic, 
+      // OR we should pass attribution data as an argument to handleFormSubmit.
+      // For now, let's read from sessionStorage + current context.
+
+      const storageKey = 'orbit_attribution';
+      let attrData = {};
+      try {
+        attrData = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
+      } catch (e) { }
+
+      const leadPayload = {
+        email: email,
+        utm_source: attrData.utm_source,
+        utm_medium: attrData.utm_medium,
+        utm_campaign: attrData.utm_campaign,
+        gclid: attrData.gclid,
+        form_type: formType,
+        internal_page: window.location.pathname, // Current page
+        cta: 'Get Resource' // Generic CTA text, or pass it in if needed
+      };
+
+      // Send to backend (fire and forget to not block user flow significantly, or await if critical)
+      // Using auth-backend URL. Assuming it's proxy-ed or we need full URL.
+      const authBaseUrl = 'https://auth.findmyorbit.com';
+      // In dev, it might be localhost:4000
+      const backendUrl = import.meta.env.DEV ? 'http://localhost:4000' : authBaseUrl;
+
+      fetch(`${backendUrl}/leads/capture`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(leadPayload)
+      }).then(res => {
+        if (!res.ok) console.warn('Lead capture failed', res.status);
+        else console.log('Lead captured via /leads/capture');
+      }).catch(err => console.warn('Lead capture error', err));
+
+    } catch (leadError) {
+      console.warn('Silent fail on lead capture:', leadError);
+    }
+    // ----------------------------------------------------------------
+
+    if (import.meta.env.DEV) {
       console.log('Attempting to insert data:', finalData);
     }
 
@@ -293,7 +341,7 @@ export const handleFormSubmit = async (formData, formType, setSubmitMessage, set
         console.error('❌ ERROR CODE:', error.code);
         console.error('❌ ERROR MESSAGE:', error.message);
       }
-      
+
       // Handle duplicate email error - if somehow email exists now, just download
       if (error.code === '23505' || error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
         setSubmitMessage({
@@ -318,7 +366,7 @@ export const handleFormSubmit = async (formData, formType, setSubmitMessage, set
 
         return true; // Success - download triggered
       }
-      
+
       throw error;
     }
 

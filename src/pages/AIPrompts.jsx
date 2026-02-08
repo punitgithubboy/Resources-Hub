@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/use-auth';
+import ResourceAuthModal from '../components/ResourceAuthModal';
 
 function AIPrompts() {
+  const { isAuthenticated } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
     email: ''
@@ -32,13 +36,15 @@ function AIPrompts() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const executeDownload = async () => {
     setIsSubmitting(true);
+    setSubmitMessage({ type: '', text: 'Starting download...' }); // Feedback
 
     try {
       // Fetch the PDF file
       const response = await fetch('/school-counselor-ai-prompts.pdf');
+      if (!response.ok) throw new Error('File not found');
+
       const blob = await response.blob();
 
       // Create a download link
@@ -57,19 +63,31 @@ function AIPrompts() {
         type: 'success',
         text: 'Success! Your download should start automatically.'
       });
-      setIsSubmitting(false);
-
-      setTimeout(() => {
-        setFormData({ firstName: '', email: '' });
-        setSubmitMessage({ type: '', text: '' });
-      }, 3000);
     } catch (error) {
+      console.error(error);
       setSubmitMessage({
         type: 'error',
         text: 'Download failed. Please try again.'
       });
+    } finally {
       setIsSubmitting(false);
+      setTimeout(() => {
+        // Only clear form if we want to reset
+        // setFormData({ firstName: '', email: '' }); 
+        setSubmitMessage({ type: '', text: '' });
+      }, 5000);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    await executeDownload();
   };
 
   return (
@@ -375,6 +393,17 @@ function AIPrompts() {
           font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
       `}</style>
+
+      <ResourceAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={() => {
+          setShowAuthModal(false);
+          executeDownload();
+        }}
+        initialEmail={formData.email}
+        initialName={formData.firstName}
+      />
     </div>
   );
 }
