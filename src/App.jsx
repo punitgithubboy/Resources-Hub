@@ -1,10 +1,25 @@
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
+import {
   faBolt, faFileLines, faBuilding, faEnvelope, faFileText, faClipboardList
 } from '@fortawesome/free-solid-svg-icons';
+import { useAuth } from './hooks/use-auth';
 
 function App() {
+  const { isAuthenticated, loading } = useAuth();
+
+  const handleResourceClick = (e, path) => {
+    if (loading) {
+      e.preventDefault();
+      return;
+    }
+    if (!isAuthenticated) {
+      e.preventDefault();
+      const returnUrl = window.location.origin + path;
+      window.location.href = `https://www.findmyorbit.com/sign-up?redirect_to=${encodeURIComponent(returnUrl)}`;
+    }
+  };
+
   const resources = [
     {
       id: 'ai-prompts',
@@ -77,17 +92,18 @@ function App() {
               <Link
                 key={resource.id}
                 to={resource.path}
+                onClick={(e) => handleResourceClick(e, resource.path)}
                 className={`
                   rounded-xl p-6 md:p-7 font-semibold text-base md:text-lg transition-all duration-200
                   flex items-center justify-center gap-3 min-h-[80px]
-                  ${resource.variant === 'primary' 
-                    ? 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-md hover:shadow-lg transform hover:-translate-y-0.5' 
+                  ${resource.variant === 'primary'
+                    ? 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-md hover:shadow-lg transform hover:-translate-y-0.5'
                     : 'bg-white text-emerald-500 border-2 border-emerald-500 hover:bg-emerald-50 shadow-sm hover:shadow-md transform hover:-translate-y-0.5'
                   }
                 `}
               >
-                <FontAwesomeIcon 
-                  icon={resource.icon} 
+                <FontAwesomeIcon
+                  icon={resource.icon}
                   className={`text-xl ${resource.variant === 'primary' ? 'text-white' : 'text-emerald-500'}`}
                 />
                 <span className="whitespace-nowrap">{resource.title}</span>
