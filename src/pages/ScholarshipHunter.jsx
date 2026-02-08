@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/use-auth';
+import ResourceAuthModal from '../components/ResourceAuthModal';
 
 function ScholarshipHunter() {
+  const { isAuthenticated } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
     email: ''
@@ -50,8 +54,7 @@ function ScholarshipHunter() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const executeDownload = async () => {
     setIsSubmitting(true);
 
     try {
@@ -62,19 +65,28 @@ function ScholarshipHunter() {
         type: 'success',
         text: 'Success! Your scholarship tracker is opening in a new tab.'
       });
-      setIsSubmitting(false);
-
-      setTimeout(() => {
-        setFormData({ firstName: '', email: '' });
-        setSubmitMessage({ type: '', text: '' });
-      }, 3000);
     } catch (error) {
       setSubmitMessage({
         type: 'error',
         text: 'Something went wrong. Please try again.'
       });
+    } finally {
       setIsSubmitting(false);
+      setTimeout(() => {
+        setSubmitMessage({ type: '', text: '' });
+      }, 3000);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    await executeDownload();
   };
 
   return (
@@ -382,6 +394,17 @@ function ScholarshipHunter() {
           font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
       `}</style>
+
+      <ResourceAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={() => {
+          setShowAuthModal(false);
+          executeDownload();
+        }}
+        initialEmail={formData.email}
+        initialName={formData.firstName}
+      />
     </div>
   );
 }
